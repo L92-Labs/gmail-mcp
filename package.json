@@ -1,7 +1,7 @@
 {
   "name": "@l92-labs/gmail-mcp",
   "version": "0.3.0-l92.0",
-  "description": "Streamable HTTP MCP server for Gmail \u2014 L92-Labs fork: portal-friendly bearer, mode-gated tools, enforced send allowlist",
+  "description": "Streamable HTTP MCP server for Gmail — L92-Labs fork: portal-friendly bearer, mode-gated tools, enforced send allowlist",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -34,16 +34,16 @@
   "license": "MIT",
   "packageManager": "pnpm@11.24.0",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
-    "@napi-rs/keyring": "^2.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^2.1.2",
     "googleapis": "^176.0.0",
-    "zod": "^4.5.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
-    "tsx": "^4.23.13",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=20.19.0"
