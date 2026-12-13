@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Node.js 22 or later is required by the updated Google client. The Docker image continues to use Node.js 24.
+- Load the Gmail client directly to reduce startup work.
+
 ## 0.3.0 — 2026-09-13
 
 ### Added

@@ -90,7 +90,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-Use Node.js 24 for development and tests, as in CI. The server runtime requires Node.js >= 20.19.0. The keyring integration ships prebuilt binaries via `@napi-rs/keyring`; on Linux it uses the Secret Service (gnome-keyring, KWallet, or KeePassXC). Without a store, the server falls back to files (see [Security model](#security-model)).
+Use Node.js 24 for development and tests, as in CI. The server requires Node.js 22 or later for googleapis 191. The keyring integration ships prebuilt binaries via `@napi-rs/keyring`; on Linux it uses the Secret Service (gnome-keyring, KWallet, or KeePassXC). Without a store, the server falls back to files (see [Security model](#security-model)).
 
 ## Google Cloud setup
 
