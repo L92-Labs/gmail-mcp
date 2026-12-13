@@ -1,8 +1,41 @@
 # gmail-mcp (L92-Labs fork)
 
+[![CI](https://github.com/L92-Labs/gmail-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/L92-Labs/gmail-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A hardening fork of [quinnjr/gmail-mcp](https://github.com/quinnjr/gmail-mcp) (MIT) for
-multi-account, MCP-portal-fronted deployments. Everything below the fork banner is
-upstream documentation; start here for what changed.
+multi-account Gmail deployments behind an MCP portal. It serves read, draft
+and send tools over Streamable HTTP at `/mcp`.
+
+## Installation
+
+Pull the [versioned container image](https://github.com/orgs/L92-Labs/packages/container/gmail-mcp/1758122203).
+
+```sh
+docker pull ghcr.io/l92-labs/gmail-mcp:0.3.0-l92.0
+```
+
+Version tags such as `v0.3.0-l92.0` publish a matching image tag. Builds
+from `main` publish `latest`. Pin the image digest to deploy the same build
+on every pull.
+
+For a local build, use Node.js 24 and Corepack to run the pinned pnpm version.
+
+```sh
+git clone https://github.com/L92-Labs/gmail-mcp.git
+cd gmail-mcp
+corepack pnpm install --frozen-lockfile
+corepack pnpm build
+```
+
+Continue with [Google Cloud setup](#google-cloud-setup) and
+[authentication](#authentication). The server requires Node.js 22 or later
+and uses the OS keyring when available. See the
+[security model](#security-model) for credential storage.
+
+![Gmail MCP tool reference showing conversation, message, label and draft tools](docs/gmail-mcp-tools.svg)
+
+## Fork settings
 
 **Enforcement defaults** (all parsed at boot; a bad deployment dies before binding):
 
@@ -36,7 +69,7 @@ upstream documentation; start here for what changed.
   refused — JavaScript regexes treat them as line boundaries while RFC parsers do not,
   which would let a display name hide an unvalidated address. `gmail_send_raw` bypasses the allowlist, so it only exists behind
   `ENABLE_DANGEROUS_TOOLS`.
-- Narrow OAuth scopes: `gmail-mcp auth` never requests `https://mail.google.com/`.
+- Narrow OAuth scopes: by default, `gmail-mcp auth` skips the full Gmail scope.
   Permanent delete, mailbox import/insert and raw send additionally require
   `GMAIL_MCP_SCOPES` to grant the full scope explicitly. `gmail_modify`/`compose`/
   `labels`/`settings` cover everything else the fork exposes.
@@ -63,34 +96,17 @@ upstream documentation; start here for what changed.
 | `GMAIL_MCP_API_ROOT` | googleapis | Gmail REST root override (test doubles) |
 | `GMAIL_MCP_CALLBACK_PORT` | OS-assigned | fixed loopback OAuth callback port — set it on headless hosts so an `ssh -L port:127.0.0.1:port` forward from your browser machine stays valid across accounts |
 
-Tests: `pnpm test` (unit + HTTP integration), `pnpm e2e` (builds `dist/`, boots the real
-server against a fake Gmail REST API, drives it with a real MCP client across all four
-mode/auth legs). Docker: `ghcr.io/l92-labs/gmail-mcp` (pin by digest in deployments).
-
-
-A Streamable HTTP [Model Context Protocol](https://modelcontextprotocol.io) server covering the full Gmail API v1 surface — messages, threads, drafts, labels, filters, history, and every settings resource (send-as, forwarding, vacation, IMAP/POP, delegates, S/MIME, and client-side encryption).
-
-Unlike the broader [`google-mcp`](https://github.com/quinnjr/google-mcp) server, this one does Gmail only, supports **multiple signed-in accounts** behind a single long-lived worker, and gates every request with a per-account **bearer token**.
+Run `corepack pnpm test` for unit and HTTP integration tests. Run
+`corepack pnpm e2e` to build and exercise the server against a local Gmail API stub.
 
 ## Features
 
 - **Complete Gmail v1 coverage** — 81 tools spanning `users.messages`, `threads`, `drafts`, `labels`, `history`, and the entire `users.settings.*` tree (send-as, forwarding addresses, auto-forwarding, vacation responder, IMAP/POP, language, delegates, S/MIME, and CSE identities/keypairs).
-- **Multiple accounts, one worker** — sign in any number of Gmail accounts. A request acts as whichever account its bearer token belongs to; it can only touch that account's mailbox.
-- **Bearer authentication** — every `/mcp` request must carry `Authorization: Bearer <token>`. Each account has its own token, stored separately from its OAuth credentials.
+- **Multiple accounts, one worker** — sign in any number of Gmail accounts. Per-account tokens are the default. Configure a shared bearer to select any signed-in mailbox.
+- **Bearer authentication** — every `/mcp` request must carry `Authorization: Bearer <token>`. Per-account bearer tokens are stored separately from OAuth credentials.
 - **Secrets in the OS keyring** — the OAuth client, per-account OAuth tokens, and bearer tokens live in the system credential store: Secret Service on Linux, Keychain on macOS, Credential Manager on Windows. If no store is available the server falls back to `0600` files with a warning.
 - **Streamable HTTP transport** — the current MCP transport at `/mcp`, one MCP session per client, with DNS-rebinding protection.
 - **Seeds from google-mcp** — reuses `google-mcp`'s OAuth client and refresh token on first run, so a common setup needs no separate browser consent (tools outside the seeded scopes 403 until you run `gmail-mcp auth`).
-
-## Installation
-
-```bash
-git clone https://github.com/L92-Labs/gmail-mcp.git
-cd gmail-mcp
-pnpm install --frozen-lockfile
-pnpm build
-```
-
-Use Node.js 24 for development and tests, as in CI. The server requires Node.js 22 or later for googleapis 191. The keyring integration ships prebuilt binaries via `@napi-rs/keyring`; on Linux it uses the Secret Service (gnome-keyring, KWallet, or KeePassXC). Without a store, the server falls back to files (see [Security model](#security-model)).
 
 ## Google Cloud setup
 
@@ -122,18 +138,17 @@ On first run, when a keyring is active, the server imports this file into the OS
 
 ### Scopes
 
-`gmail-mcp auth` requests the full mailbox plus settings, so every tool works:
-
-- `https://mail.google.com/`
-- `https://www.googleapis.com/auth/gmail.settings.basic`
-- `https://www.googleapis.com/auth/gmail.settings.sharing`
+`gmail-mcp auth` derives scopes from the deployment settings. The default
+pull mode requests Gmail modify and labels. Draft and pull_push add compose.
+Enabling settings or Workspace tools adds the Gmail settings scopes.
+`GMAIL_MCP_SCOPES` can set an explicit scope list.
 
 ## Authentication
 
 Sign in interactively (opens a browser for consent):
 
 ```bash
-pnpm auth
+corepack pnpm auth
 # or, after building:
 node dist/index.js auth
 ```
@@ -156,7 +171,7 @@ Tokens are cached in memory for `GMAIL_MCP_TOKEN_CACHE_MS` (default `5000` ms), 
 ## Running the server
 
 ```bash
-pnpm start
+corepack pnpm start
 # or:
 node dist/index.js
 ```
@@ -195,11 +210,14 @@ Get the token with `gmail-mcp token <email>`.
 
 ## The `account` argument
 
-Every tool accepts an optional `account` argument. It exists for compatibility and **must name the bearer token's own account** — a token cannot act on any other mailbox. Omit it to use the token's account. Call `gmail_list_accounts` to see which account a token maps to.
+With per-account tokens, omit `account` or use the token's email address.
+With `MCP_BEARER_TOKEN`, set `account` to select a signed-in mailbox or omit
+it to use `DEFAULT_EMAIL_ACCOUNT` or the first signed-in account. Call
+`gmail_list_accounts` to see which mailboxes the token can access.
 
 ## Security model
 
-- **Token binds to one account.** A session is opened by a token; only that token, for that account, can use the session. A session id belonging to another account — or one whose token has since rotated — returns the same `404` as an unknown session, so a probe can't distinguish live sessions from dead ones. Missing/unknown tokens get `401`.
+- **Sessions bind to bearer tokens.** In per-account mode, a token grants access to one mailbox. In shared-token mode, the bearer grants access to the signed-in mailboxes. Unknown sessions and sessions opened by a different or rotated token return `404`. Missing or unknown tokens get `401`.
 - **Constant-time comparison.** Bearer tokens are compared by SHA-256 digest with `timingSafeEqual`, hiding both value and length.
 - **Secrets in the OS keyring.** The OAuth client, each account's OAuth tokens, and each bearer token are stored in Secret Service (Linux), Keychain (macOS), or Credential Manager (Windows). Existing `credentials.json`, `<email>.json`, and `<email>.token` files are imported and deleted on first run. When no credential store is available the server falls back to `0700`/`0600` files with a stderr warning; set `GMAIL_MCP_KEYRING=keyring` to fail closed instead. (On Windows the fallback relies on the user-profile ACL, not POSIX mode bits.)
 - **DNS-rebinding protection** is on; only `127.0.0.1`, `localhost`, and the configured host (with and without port) are accepted as `Host`.

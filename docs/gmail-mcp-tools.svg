@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460">
+  <rect width="800" height="460" fill="#191b1e"/>
+  <g transform="translate(40 36)" fill="none" stroke="#ff9872" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M6 52V14l26 20 26-20v38M16 52V34l16 12 16-12v18"/></g>
+  <g font-family="monospace" fill="#f4f4ef">
+    <text x="130" y="82" font-size="38" font-weight="bold">gmail-mcp</text>
+    <text x="758" y="78" text-anchor="end" fill="#ff9872" font-size="18" letter-spacing="2">TOOL REFERENCE</text>
+    <g transform="translate(42 136)">
+      <path d="M0 0h716" stroke="#404449"/>
+      <text y="46" fill="#ff9872" font-size="23">gmail_list_threads</text>
+      <text x="330" y="46" font-size="23" font-family="sans-serif">Find conversations</text>
+    </g>
+    <g transform="translate(42 210)">
+      <path d="M0 0h716" stroke="#404449"/>
+      <text y="46" fill="#ff9872" font-size="23">gmail_get_message</text>
+      <text x="330" y="46" font-size="23" font-family="sans-serif">Read a message</text>
+    </g>
+    <g transform="translate(42 284)">
+      <path d="M0 0h716" stroke="#404449"/>
+      <text y="46" fill="#ff9872" font-size="23">gmail_list_labels</text>
+      <text x="330" y="46" font-size="23" font-family="sans-serif">List Gmail labels</text>
+    </g>
+    <g transform="translate(42 358)">
+      <path d="M0 0h716" stroke="#404449"/>
+      <text y="46" fill="#ff9872" font-size="23">gmail_create_draft</text>
+      <text x="330" y="46" font-size="23" font-family="sans-serif">Compose a draft</text>
+    </g>
+  </g>
+</svg>
