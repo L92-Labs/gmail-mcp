@@ -84,12 +84,13 @@ Unlike the broader [`google-mcp`](https://github.com/quinnjr/google-mcp) server,
 ## Installation
 
 ```bash
+git clone https://github.com/L92-Labs/gmail-mcp.git
 cd gmail-mcp
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 ```
 
-Requires Node.js >= 20.19.0 and pnpm. The keyring integration ships prebuilt binaries via `@napi-rs/keyring`; on Linux it uses the Secret Service (gnome-keyring, KWallet, or KeePassXC). Without a store, the server falls back to files (see [Security model](#security-model)).
+Use Node.js 24 for development and tests, as in CI. The server runtime requires Node.js >= 20.19.0. The keyring integration ships prebuilt binaries via `@napi-rs/keyring`; on Linux it uses the Secret Service (gnome-keyring, KWallet, or KeePassXC). Without a store, the server falls back to files (see [Security model](#security-model)).
 
 ## Google Cloud setup
 
