@@ -14,3 +14,4 @@ minimumReleaseAgeExclude:
   - '@napi-rs/keyring-win32-ia32-msvc@2.1.0'
   - '@napi-rs/keyring-win32-x64-msvc@2.1.0'
   - '@napi-rs/keyring@2.1.0'
+  - tsx@4.23.16

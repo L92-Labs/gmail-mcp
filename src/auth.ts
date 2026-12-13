@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
-import { google, type Auth, type gmail_v1 } from "googleapis";
+import type { Auth, gmail_v1 } from "googleapis";
+import { auth as googleAuth, gmail } from "googleapis/build/src/apis/gmail/index.js";
 import { consentScopes } from "./config.js";
 import { assertValidAccount, CLIENT_KEY, fileStore, resolveStore, type SecretStore } from "./secret-store.js";
 
@@ -20,7 +21,7 @@ export const API_ROOT =
   rawApiRoot && /^https?:\/\//.test(rawApiRoot) ? (rawApiRoot.endsWith("/") ? rawApiRoot : `${rawApiRoot}/`) : undefined;
 
 const gmailEndpoint = (auth: Auth.OAuth2Client): gmail_v1.Gmail =>
-  google.gmail({ version: "v1", auth, ...(API_ROOT ? { rootUrl: API_ROOT } : {}) });
+  gmail({ version: "v1", auth, ...(API_ROOT ? { rootUrl: API_ROOT } : {}) });
 
 // Reuses google-mcp's OAuth client; override to point anywhere else.
 export const CREDENTIALS_PATH =
@@ -258,7 +259,7 @@ export const createClient = async (
     | { client_id?: string; client_secret?: string }
     | undefined;
   if (!app?.client_id || !app.client_secret) throw notAnOAuthClient();
-  const client = new google.auth.OAuth2(app.client_id, app.client_secret, redirectUri);
+  const client = new googleAuth.OAuth2(app.client_id, app.client_secret, redirectUri);
   if (persist) {
     // Refreshes emit only the new access token; keep the refresh token alongside it.
     client.on("tokens", (t) => {
